@@ -7,7 +7,23 @@ namespace HowToFish.MoreKnives
         internal const float BiteHandleSignedHinge = 0f;
         private static readonly float[] GoldenTimes = { 0f, 0.06f, 0.16f, 0.30f, 0.44f, 0.52f, 0.66f, 0.80f, 0.90f, 1f };
         private static readonly float[] SafeHandleAngles = { 0f, 0f, 75f, 155f, SafeHandlePhysicalOpenAngle, SafeHandlePhysicalOpenAngle, 110f, 10f, 0f, 0f };
-        private static readonly float[] BladeAngles = { 0f, 0f, 4f, -6f, 0f, 0f, 8f, -5f, 0f, 0f };
+
+        /// <summary>
+        /// The blade runs the same target as the safe handle, because opening a balisong is
+        /// one degree of freedom: the blade swings out about the bite pin while the far
+        /// handle counter-swings about its own pin on the tang to stay alongside the near
+        /// one. The rig nests SafeHandlePivot under BladePivot, so the safe handle's total
+        /// turn is blade + handle - it reads 0 at the seated open pose and 360, i.e. the
+        /// same pose, at the seated closed one. Sharing the array is the point: these are
+        /// not two tracks that happen to agree, they are one coordinate.
+        ///
+        /// The blade used to run its own +8/-6 wobble instead. With BiteHandleSignedHinge
+        /// pinned at baseline the blade's motion relative to the HAND is exactly this
+        /// track, so a range that small meant the blade sat still in the palm while the
+        /// safe handle fanned around it - the knife read as a prop with a moving part
+        /// rather than as a mechanism.
+        /// </summary>
+        private static readonly float[] BladeAngles = SafeHandleAngles;
         private static readonly float[] BladeClearance = { 0f, 0f, 3f, 6f, 2f, 0f, -4f, -2f, 0f, 0f };
         private static readonly float[] SafeHandleClearance = { 0f, 0f, 10f, 20f, 8f, 0f, -16f, -8f, 0f, 0f };
 

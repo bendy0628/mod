@@ -12,7 +12,7 @@ internal static class Program
         Run("safe track has no wrap or hidden revolution", TestNoWrap);
         Run("mechanics start and end at canonical idle", TestEndpoints);
         Run("bite handle remains baseline by design", TestBiteHandle);
-        Run("blade track retains its small range", TestBladeRange);
+        Run("blade and safe handle share one linkage coordinate", TestBladeTracksSafeHandle);
         Run("golden normalized timing points are retained", TestGoldenTimes);
         Run("golden smoothstep interpolation is retained", TestSmoothstep);
         Run("cancellation and restart resolve to baseline", TestCancellationAndRestart);
@@ -43,11 +43,13 @@ internal static class Program
         float safe, blade, safeClearance, bladeClearance; Evaluate(0f, out safe, out blade, out safeClearance, out bladeClearance); Expect(safe == 0f && blade == 0f, "start must be baseline"); Evaluate(1f, out safe, out blade, out safeClearance, out bladeClearance); Expect(safe == 0f && blade == 0f && safeClearance == 0f && bladeClearance == 0f, "end must be baseline");
     }
     private static void TestBiteHandle() { Expect(ButterflyInspectMechanics.BiteHandleSignedHinge == 0f, "BiteHandlePivot must remain at its captured baseline."); }
-    private static void TestBladeRange()
+    private static void TestBladeTracksSafeHandle()
     {
-        float minimum = float.MaxValue; float maximum = float.MinValue;
-        for (int index = 0; index < ButterflyInspectMechanics.KeyframeCount; index++) { float angle = ButterflyInspectMechanics.BladeAngleAt(index); minimum = Math.Min(minimum, angle); maximum = Math.Max(maximum, angle); }
-        Expect(minimum == -6f && maximum == 8f, "blade hinge range must remain -6 through +8 degrees");
+        for (int index = 0; index < ButterflyInspectMechanics.KeyframeCount; index++)
+            Expect(ButterflyInspectMechanics.BladeAngleAt(index) == ButterflyInspectMechanics.SafeHandleAngleAt(index), "blade and safe handle must run one linkage coordinate, differing at keyframe " + index);
+        float peak = 0f;
+        for (int index = 0; index < ButterflyInspectMechanics.KeyframeCount; index++) peak = Math.Max(peak, Math.Abs(ButterflyInspectMechanics.BladeAngleAt(index)));
+        Expect(peak >= 90f, "blade must actually swing; with the bite handle pinned this track IS its motion relative to the hand");
     }
     private static void TestGoldenTimes()
     {
