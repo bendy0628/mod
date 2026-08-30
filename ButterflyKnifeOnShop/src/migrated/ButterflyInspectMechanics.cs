@@ -24,6 +24,22 @@ namespace HowToFish.MoreKnives
         /// rather than as a mechanism.
         /// </summary>
         private static readonly float[] BladeAngles = SafeHandleAngles;
+        /// <summary>
+        /// Which handle the hand is holding across the flourish: 0 the bite handle, 1 the
+        /// safe handle. A flipper does not keep one handle for a whole routine, and the
+        /// transfer is most of what makes a balisong read as a mechanism rather than as a
+        /// hinge - with the bite handle held the blade swings and the handles stay put;
+        /// with the safe handle held the blade steadies and the bite handle whips a full
+        /// turn around the hand.
+        ///
+        /// Both transfers sit inside the seated OPEN windows, 0.00-0.06 and 0.90-1.00,
+        /// which is the only place a hand can change handles: the two handles lie
+        /// alongside each other there, so the transfer costs no motion. It is also why it
+        /// cannot pop - the anchor in ButterflyVisualProvider is referenced to that same
+        /// seated pose, so across both windows it equals the un-anchored root exactly.
+        /// </summary>
+        private static readonly float[] GripTransfer = { 0f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 0f };
+
         private static readonly float[] BladeClearance = { 0f, 0f, 3f, 6f, 2f, 0f, -4f, -2f, 0f, 0f };
         private static readonly float[] SafeHandleClearance = { 0f, 0f, 10f, 20f, 8f, 0f, -16f, -8f, 0f, 0f };
 
@@ -31,6 +47,8 @@ namespace HowToFish.MoreKnives
         internal static float GoldenTimeAt(int index) { return GoldenTimes[index]; }
         internal static float SafeHandleAngleAt(int index) { return SafeHandleAngles[index]; }
         internal static float BladeAngleAt(int index) { return BladeAngles[index]; }
+        internal static float GripTransferAt(int index) { return GripTransfer[index]; }
+        internal static float EvaluateGripTransfer(float normalizedTime) { return EvaluateTrack(normalizedTime, GripTransfer); }
 
         internal static void Evaluate(float normalizedTime, out float safeHandleHinge, out float bladeHinge, out float safeClearance, out float bladeClearance)
         {

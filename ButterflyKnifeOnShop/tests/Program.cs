@@ -13,6 +13,7 @@ internal static class Program
         Run("mechanics start and end at canonical idle", TestEndpoints);
         Run("bite handle remains baseline by design", TestBiteHandle);
         Run("blade and safe handle share one linkage coordinate", TestBladeTracksSafeHandle);
+        Run("grip only changes hands while the mechanism is seated open", TestGripTransferIsSeated);
         Run("golden normalized timing points are retained", TestGoldenTimes);
         Run("golden smoothstep interpolation is retained", TestSmoothstep);
         Run("cancellation and restart resolve to baseline", TestCancellationAndRestart);
@@ -50,6 +51,17 @@ internal static class Program
         float peak = 0f;
         for (int index = 0; index < ButterflyInspectMechanics.KeyframeCount; index++) peak = Math.Max(peak, Math.Abs(ButterflyInspectMechanics.BladeAngleAt(index)));
         Expect(peak >= 90f, "blade must actually swing; with the bite handle pinned this track IS its motion relative to the hand");
+    }
+    private static void TestGripTransferIsSeated()
+    {
+        Expect(ButterflyInspectMechanics.EvaluateGripTransfer(0f) == 0f, "flourish must start on the bite handle");
+        Expect(ButterflyInspectMechanics.EvaluateGripTransfer(1f) == 0f, "flourish must end back on the bite handle");
+        for (int index = 1; index < ButterflyInspectMechanics.KeyframeCount; index++)
+        {
+            if (ButterflyInspectMechanics.GripTransferAt(index) == ButterflyInspectMechanics.GripTransferAt(index - 1)) continue;
+            Expect(ButterflyInspectMechanics.SafeHandleAngleAt(index) == 0f && ButterflyInspectMechanics.SafeHandleAngleAt(index - 1) == 0f,
+                "the hand can only change handles where the knife is seated open, but the transfer at keyframe " + index + " is mid-swing");
+        }
     }
     private static void TestGoldenTimes()
     {

@@ -59,6 +59,11 @@ namespace HowToFish.MoreKnives
         private Quaternion _bladeStart;
         private Quaternion _safeStart;
         private Quaternion _biteStart;
+        private Vector3 _rootStartPosition;
+        private Quaternion _rootStartRotation;
+        private float _rootUniformScale = 1f;
+        private Vector3 _bladePivotOffset;
+        private Vector3 _safePivotOffset;
         private Coroutine _inspect;
         private Animation _nativeAnimation;
         private float _inspectDuration;
@@ -71,6 +76,8 @@ namespace HowToFish.MoreKnives
             _biteHandle = Find(transform, "BiteHandlePivot");
             if (_blade == null || _safeHandle == null || _biteHandle == null) throw new InvalidOperationException("Accepted Butterfly mechanical pivot hierarchy was not created.");
             _bladeStart = _blade.localRotation; _safeStart = _safeHandle.localRotation; _biteStart = _biteHandle.localRotation;
+            _rootStartPosition = transform.localPosition; _rootStartRotation = transform.localRotation; _rootUniformScale = transform.localScale.x;
+            _bladePivotOffset = _blade.localPosition; _safePivotOffset = _safeHandle.localPosition;
             Transform animated = item != null ? Find(item.transform, "KnifeAnimated") : null;
             _nativeAnimation = animated != null ? animated.GetComponent<Animation>() : null;
         }
@@ -95,6 +102,8 @@ namespace HowToFish.MoreKnives
             if (_blade != null) _blade.localRotation = _bladeStart;
             if (_safeHandle != null) _safeHandle.localRotation = _safeStart;
             if (_biteHandle != null) _biteHandle.localRotation = _biteStart;
+            transform.localPosition = _rootStartPosition;
+            transform.localRotation = _rootStartRotation;
             if (_nativeAnimation != null)
             {
                 _nativeAnimation.Stop();
@@ -111,11 +120,53 @@ namespace HowToFish.MoreKnives
                 _blade.localRotation = _bladeStart * ComposeMechanicalRotation(bladeClearance, blade);
                 _safeHandle.localRotation = _safeStart * ComposeMechanicalRotation(safeClearance, safe);
                 _biteHandle.localRotation = _biteStart;
+                ApplyGripTransfer(blade, safe, bladeClearance, safeClearance, ButterflyInspectMechanics.EvaluateGripTransfer(t));
                 LogInspectDiagnosticOnce(t, safe, blade, safeClearance, bladeClearance);
                 yield return null;
             }
             CancelInspect();
         }
+        // Anchors whichever handle the hand currently holds by moving the model root under
+        // it. The rig is built bite-handle-first - BiteHandlePivot sits at the root and does
+        // not turn - so holding that one needs no correction at all and everything else
+        // swings relative to it. Holding the safe handle instead means solving the other
+        // way round: put the root wherever it has to be for the safe handle to stay on the
+        // pose it held when the grip changed.
+        //     root = start * safeFrame(seated) * safeFrame(now)^-1
+        // Two things fall out of this rather than being animated by hand. The bite handle
+        // swings a full turn around the hand while the safe handle is held, which is what a
+        // basic flip looks like. And because the reference IS the seated open pose, across
+        // both transfer windows safeFrame(now) == safeFrame(seated), the expression
+        // collapses to the captured start, and the two anchors agree exactly - the hand
+        // changes handles with no jump to hide.
+        private void ApplyGripTransfer(float blade, float safe, float bladeClearance, float safeClearance, float grip)
+        {
+            if (grip <= 0.0001f)
+            {
+                transform.localPosition = _rootStartPosition;
+                transform.localRotation = _rootStartRotation;
+                return;
+            }
+            Matrix4x4 delta = SafeHandleFrame(0f, 0f, 0f, 0f) * SafeHandleFrame(blade, safe, bladeClearance, safeClearance).inverse;
+            Quaternion anchoredRotation = _rootStartRotation * delta.rotation;
+            // delta is in the root's own child space; localPosition is in the parent's, and
+            // the root carries the model scale between the two.
+            Vector3 anchoredPosition = _rootStartPosition + _rootStartRotation * (delta.MultiplyPoint3x4(Vector3.zero) * _rootUniformScale);
+            transform.localRotation = Quaternion.Slerp(_rootStartRotation, anchoredRotation, grip);
+            transform.localPosition = Vector3.Lerp(_rootStartPosition, anchoredPosition, grip);
+        }
+
+        // Where the safe handle sits relative to the model root, mirroring the hierarchy the
+        // rig builds: out to the blade pivot, the blade's own turn, out to the safe pin it
+        // carries on the tang, then the handle's turn about that.
+        private Matrix4x4 SafeHandleFrame(float blade, float safe, float bladeClearance, float safeClearance)
+        {
+            return Matrix4x4.Translate(_bladePivotOffset)
+                * Matrix4x4.Rotate(ComposeMechanicalRotation(bladeClearance, blade))
+                * Matrix4x4.Translate(_safePivotOffset)
+                * Matrix4x4.Rotate(ComposeMechanicalRotation(safeClearance, safe));
+        }
+
         // This matches the prior Quaternion.Euler(clearanceX, 0, hingeZ) order: hinge about local Z, then clearance about local X.
         private static Quaternion ComposeMechanicalRotation(float clearance, float signedHinge)
         {
