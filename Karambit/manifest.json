@@ -1,0 +1,9 @@
+{
+  "name": "KarambitOnShop",
+  "version_number": "0.2.0",
+  "website_url": "",
+  "description": "Karambit | Rubi KnifeFramework content pack with a baseline-relative local grip and compact custom Inspect.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}

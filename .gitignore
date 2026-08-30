@@ -1,0 +1,28 @@
+# Unity generated data
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.userprefs
+*.suo
+*.csproj.user
+
+# .NET build output
+bin/
+obj/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Unity crash reports
+sysinfo.txt

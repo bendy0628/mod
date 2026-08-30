@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IntermediateOutputPath>obj\KarambitMigration\$(Configuration)\</IntermediateOutputPath>
+    <OutputPath>bin\KarambitMigration\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\KnifeFramework\tests\UnityStubs.cs" Link="UnityStubs.cs" />
+    <Compile Include="..\..\KnifeFramework\src\PublicApi.cs" Link="PublicApi.cs" />
+    <Compile Include="..\..\KnifeFramework\src\KnifeRegistry.cs" Link="KnifeRegistry.cs" />
+    <Compile Include="..\..\KnifeFramework\src\KnifeTransportSafety.cs" Link="KnifeTransportSafety.cs" />
+    <Compile Include="..\src\KarambitContent.cs" Link="KarambitContent.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+{
+  "name": "ButterflyKnifeOnShop",
+  "version_number": "0.3.0",
+  "website_url": "",
+  "description": "Unpublished KnifeFramework migration candidate; requires local KnifeFramework 0.1.0.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305",
+    "MoreKnifeSelection-KnifeFramework-0.1.0"
+  ]
+}

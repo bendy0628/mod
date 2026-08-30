@@ -1,0 +1,7 @@
+{
+  "name": "KnifeFramework",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/HowToFish/KnifeFramework",
+  "description": "Shared dependency and framework for How to Fish custom knife content packs. Includes no custom knife content.",
+  "dependencies": [ "BepInEx-BepInExPack-5.4.2100" ]
+}
